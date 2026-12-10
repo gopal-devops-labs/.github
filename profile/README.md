@@ -36,3 +36,5 @@ documentation, so they show where Azure and AWS really differ.
 The labs are shared as is under the MIT license: fork them and use them freely.
 They aren't maintained for outside contributions, so issues and pull requests
 are turned off.
+
+Built by **Gopal Sudarsanam**, DevOps engineer in Dallas–Fort Worth, TX · [LinkedIn](https://www.linkedin.com/in/gopal-sudarsanam/)
