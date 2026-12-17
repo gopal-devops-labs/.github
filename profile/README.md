@@ -15,6 +15,35 @@ the design choices and what would change in production.
 The two Terraform labs are a pair: same layout, same pipeline, same
 documentation, so they show where Azure and AWS really differ.
 
+## ShopStack: a three-tier app delivered the enterprise way
+
+A small online store (web → API → PostgreSQL) used as the workload for the
+platform work. Each service is owned like a separate team's product, and the
+platform team owns the shared pipelines and the environments.
+
+| Repo | Owner | What it shows |
+|---|---|---|
+| [shopstack-api](https://github.com/gopal-devops-labs/shopstack-api) | API team | Hardened image built once, SBOM, keyless cosign signing, a Helm chart that passes Pod Security `restricted` (migration as a hook Job), a published and tested API contract, its own Compose stack |
+| [shopstack-web](https://github.com/gopal-devops-labs/shopstack-web) | Web team | The same supply chain for a stateless front end, tested against the API's pinned contract without needing the API |
+| [shopstack-ci](https://github.com/gopal-devops-labs/shopstack-ci) | Platform team | Reusable GitHub Actions workflows: checks, Trivy gates, build once, SBOM, signing, chart publishing; least-privilege tokens and SHA-pinned actions |
+| [shopstack-gitops](https://github.com/gopal-devops-labs/shopstack-gitops) | Platform team | A 3-node Kubernetes cluster with namespace guardrails, pinned releases installed only after their signatures verify, and nine failure drills |
+
+**Run it on your machine** (Docker with Compose v2, `make`, `python3`), in two terminals:
+
+```bash
+# Terminal 1: the API with PostgreSQL on http://localhost:8000
+git clone https://github.com/gopal-devops-labs/shopstack-api.git && cd shopstack-api
+make compose-test
+
+# Terminal 2: the web tier on http://localhost:8080
+git clone https://github.com/gopal-devops-labs/shopstack-web.git && cd shopstack-web
+make compose-test
+```
+
+Then open <http://localhost:8080> and place an order. On Kubernetes:
+`make kind-up kind-deploy kind-test` in
+[shopstack-gitops](https://github.com/gopal-devops-labs/shopstack-gitops).
+
 ## How the labs are built
 
 - **Enterprise practices at lab scale:** pre-commit checks and a CI pipeline
@@ -30,10 +59,6 @@ documentation, so they show where Azure and AWS really differ.
   (and the cloud labs deployed and destroyed) before it's made public.
 - **AI pair programming:** built with Claude Code. I make the design decisions,
   and run, test and review every change.
-
-## In progress
-
-- A containerized Python application on Docker and Kubernetes
 
 The labs are shared as is under the MIT license: fork them and use them freely.
 They aren't maintained for outside contributions, so issues and pull requests
