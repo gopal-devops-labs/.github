@@ -24,9 +24,9 @@ platform team owns the shared pipelines and the environments.
 | Repo | Owner | What it shows |
 |---|---|---|
 | [shopstack-api](https://github.com/gopal-devops-labs/shopstack-api) | API team | Hardened image built once, SBOM, keyless cosign signing, a Helm chart that passes Pod Security `restricted` (migration as a hook Job), a published and tested API contract, its own Compose stack |
-| [shopstack-web](https://github.com/gopal-devops-labs/shopstack-web) | Web team | The same supply chain for a stateless front end, tested against the API's pinned contract without needing the API |
+| [shopstack-web](https://github.com/gopal-devops-labs/shopstack-web) | Web team | The same supply chain for a stateless front end, tested against the API's pinned contract without needing the API; a Helm chart with an optional canary mode (Argo Rollouts) |
 | [shopstack-ci](https://github.com/gopal-devops-labs/shopstack-ci) | Platform team | Reusable GitHub Actions workflows: checks, Trivy gates, build once, SBOM, signing, chart publishing; least-privilege tokens and SHA-pinned actions |
-| [shopstack-gitops](https://github.com/gopal-devops-labs/shopstack-gitops) | Platform team | A 3-node Kubernetes cluster with namespace guardrails, pinned releases installed only after their signatures verify, and nine failure drills |
+| [shopstack-gitops](https://github.com/gopal-devops-labs/shopstack-gitops) | Platform team | A 3-node Kubernetes cluster run by Argo CD from Git: read-only repo access, AppProject guardrails, namespace guardrails, secrets sealed in Git, canary releases for the web tier, and every pinned chart and image signature-checked before merge. 18 failure drills under live traffic |
 
 **Run it on your machine** (Docker with Compose v2, `make`, `python3`), in two terminals:
 
@@ -40,8 +40,8 @@ git clone https://github.com/gopal-devops-labs/shopstack-web.git && cd shopstack
 make compose-test
 ```
 
-Then open <http://localhost:8080> and place an order. On Kubernetes:
-`make kind-up kind-deploy kind-test` in
+Then open <http://localhost:8080> and place an order. On Kubernetes (kind and
+Argo CD): see the run steps in
 [shopstack-gitops](https://github.com/gopal-devops-labs/shopstack-gitops).
 
 ## How the labs are built
@@ -54,7 +54,9 @@ Then open <http://localhost:8080> and place an order. On Kubernetes:
   actions pinned to commit SHAs, secret scanning, and scanners that run
   without cloud access.
 - **Failure testing:** the Kafka lab's CI stops brokers on purpose and checks
-  what the clients see, not only the happy path.
+  what the clients see, not only the happy path. The ShopStack drills break the
+  Kubernetes environment under live traffic (pods, nodes, migrations, canary
+  aborts, rollbacks) and record what users saw and what was fixed.
 - **Tested before publishing:** each lab is run end to end from a fresh clone
   (and the cloud labs deployed and destroyed) before it's made public.
 - **AI pair programming:** built with Claude Code. I make the design decisions,
