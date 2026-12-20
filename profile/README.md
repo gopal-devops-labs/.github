@@ -26,7 +26,7 @@ platform team owns the shared pipelines and the environments.
 | [shopstack-api](https://github.com/gopal-devops-labs/shopstack-api) | API team | Hardened image built once, SBOM, keyless cosign signing, a Helm chart that passes Pod Security `restricted` (migration as a hook Job), a published and tested API contract, its own Compose stack |
 | [shopstack-web](https://github.com/gopal-devops-labs/shopstack-web) | Web team | The same supply chain for a stateless front end, tested against the API's pinned contract without needing the API; a Helm chart with an optional canary mode (Argo Rollouts) |
 | [shopstack-ci](https://github.com/gopal-devops-labs/shopstack-ci) | Platform team | Reusable GitHub Actions workflows: checks, Trivy gates, build once, SBOM, signing, chart publishing; least-privilege tokens and SHA-pinned actions |
-| [shopstack-gitops](https://github.com/gopal-devops-labs/shopstack-gitops) | Platform team | A 3-node Kubernetes cluster run by Argo CD from Git: read-only repo access, AppProject guardrails, namespace guardrails, secrets sealed in Git, canary releases for the web tier, and every pinned chart and image signature-checked before merge. 18 failure drills under live traffic |
+| [shopstack-gitops](https://github.com/gopal-devops-labs/shopstack-gitops) | Platform team | A 3-node Kubernetes cluster run by Argo CD from Git: read-only repo access, AppProject guardrails, namespace guardrails, secrets sealed in Git, admission policies that run only our signed images, canary releases for the web tier, and every pinned chart and image signature-checked before merge. 27 failure drills under live traffic |
 
 **Run it on your machine** (Docker with Compose v2, `make`, `python3`), in two terminals:
 
@@ -56,7 +56,7 @@ Argo CD): see the run steps in
 - **Failure testing:** the Kafka lab's CI stops brokers on purpose and checks
   what the clients see, not only the happy path. The ShopStack drills break the
   Kubernetes environment under live traffic (pods, nodes, migrations, canary
-  aborts, rollbacks) and record what users saw and what was fixed.
+  aborts, rollbacks, the policy engine going down) and record what users saw and what was fixed.
 - **Tested before publishing:** each lab is run end to end from a fresh clone
   (and the cloud labs deployed and destroyed) before it's made public.
 - **AI pair programming:** built with Claude Code. I make the design decisions,
